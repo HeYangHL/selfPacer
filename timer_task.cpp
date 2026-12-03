@@ -70,22 +70,13 @@ void TimerTask::Loop()
 {
     std::unique_lock<std::mutex> lock(mutex_);
     while (running_) {
-        // 1) 空队列：无限等待，直到入队/停止（避免空转）
-        if (controller_.Empty()) {
-            const uint64_t seq = wake_seq_;
-            cv_.wait(lock, [this, seq] {
-                return !running_ || wake_seq_ != seq;
-            });
-            continue;
-        }
-
         const int64_t now = clock_.TimeMillis();
         const int64_t next = controller_.NextSendTimeMs();
 
-        // 防御：非空却拿不到待发时刻时，短暂退让，避免忙等
+        // 1) 无待发工作：无限等待，直到入队/停止（避免空转）
         if (next == PacerController::kNoPendingSendTime) {
             const uint64_t seq = wake_seq_;
-            cv_.wait_for(lock, std::chrono::milliseconds(1), [this, seq] {
+            cv_.wait(lock, [this, seq] {
                 return !running_ || wake_seq_ != seq;
             });
             continue;

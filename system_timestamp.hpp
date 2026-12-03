@@ -13,10 +13,10 @@ static const int64_t kNumNanosecsPerSec = INT64_C(1000000000);
 class SystemTimeStamp{
 public:
     SystemTimeStamp(){};
-    ~SystemTimeStamp(){};
+    virtual ~SystemTimeStamp(){};
     int64_t SystemTimeNanos(void);
     int64_t TimeNanos(void);
-    int64_t TimeMillis(void);
+    virtual int64_t TimeMillis(void);
     int64_t TimeMicros(void);
     uint32_t Rand();
     uint64_t RandUint64();

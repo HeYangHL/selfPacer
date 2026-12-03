@@ -1,5 +1,5 @@
-#ifndef _DELAY_TASK_HPP_
-#define _DELAY_TASK_HPP_
+#ifndef _TIMER_TASK_HPP_
+#define _TIMER_TASK_HPP_
 
 #include <condition_variable>
 #include <cstdint>
@@ -13,7 +13,7 @@
 
 // 定时层：自驱动循环（参考 webrtc TaskQueuePacedSender / MaybeProcessPackets）。
 //
-// 模型：常驻线程阻塞在 condition_variable 上（空队列时无限等待、CPU 0）；
+// 模型：常驻线程阻塞在 condition_variable 上（无待发工作时无限等待、CPU 0）；
 //       入队/改配置 -> WakeUp() 唤醒重算；到期 -> wait_until 自然返回 -> ProcessPackets。
 // 因此不是“周期性定时器”，而是“一次性 deadline，每次醒来重算并重新等待”。
 class TimerTask {
